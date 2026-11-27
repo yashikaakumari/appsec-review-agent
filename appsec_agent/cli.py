@@ -2,6 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from appsec_agent.evaluate import evaluate
 from appsec_agent.injection import CANARY, guarded_demo_bot, http_bot, run_tests, weak_demo_bot
 from appsec_agent.llm import client_from_env
 from appsec_agent.workflow import build_graph
@@ -40,6 +41,16 @@ def inject(args):
     return 1 if failed else 0
 
 
+def score(args):
+    result = evaluate()
+    print(f"Cases: {result['cases']}")
+    print(f"Precision: {result['precision']:.2f}")
+    print(f"Recall: {result['recall']:.2f}")
+    for mistake in result["mistakes"]:
+        print(f"Missed: {mistake['code']!r} expected {mistake['expected']} found {mistake['found']}")
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="appsec_agent")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -56,6 +67,9 @@ def build_parser():
     inject_parser.add_argument("--url", help="chatbot endpoint you are allowed to test")
     inject_parser.add_argument("--canary", default=CANARY, help="secret planted in the system prompt")
     inject_parser.set_defaults(handler=inject)
+
+    eval_parser = commands.add_parser("evaluate", help="score the scanner on labelled samples")
+    eval_parser.set_defaults(handler=score)
     return parser
 
 

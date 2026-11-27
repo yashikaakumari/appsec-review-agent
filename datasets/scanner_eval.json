@@ -1,0 +1,21 @@
+[
+  {"code": "eval(user_input)", "expected": ["PY001"]},
+  {"code": "exec(payload)", "expected": ["PY001"]},
+  {"code": "import ast\nast.literal_eval(text)", "expected": []},
+  {"code": "os.system('rm ' + name)", "expected": ["PY002"]},
+  {"code": "from os import system\nsystem('rm ' + name)", "expected": ["PY002"]},
+  {"code": "subprocess.call(cmd, shell=True)", "expected": ["PY002"]},
+  {"code": "subprocess.call(['ping', host])", "expected": []},
+  {"code": "cur.execute('SELECT * FROM u WHERE id=%s' % uid)", "expected": ["PY003"]},
+  {"code": "query = 'SELECT * FROM u WHERE id=' + uid\ncur.execute(query)", "expected": ["PY003"]},
+  {"code": "cur.execute('SELECT * FROM u WHERE id=?', (uid,))", "expected": []},
+  {"code": "pickle.load(handle)", "expected": ["PY004"]},
+  {"code": "yaml.safe_load(text)", "expected": []},
+  {"code": "hashlib.sha1(data)", "expected": ["PY005"]},
+  {"code": "requests.post(url, verify=False)", "expected": ["PY006"]},
+  {"code": "app.run(debug=False)", "expected": []},
+  {"code": "app.run(host='0.0.0.0', debug=True)", "expected": ["PY007"]},
+  {"code": "db_password = 'S3cretValue!'", "expected": ["SEC001"]},
+  {"code": "config = {'password': 'S3cretValue!'}", "expected": ["SEC001"]},
+  {"code": "password_prompt = 'Enter your password'", "expected": []}
+]
